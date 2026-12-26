@@ -1,2 +1,18 @@
-Sons de Kenney (kenney.nl), licença CC0, dos «Starter Kit 3D Platformer» e «Starter Kit City Builder».
-Convertidos para mp3 mono. A música e os restantes sons são gerados pelo próprio jogo.
+Sons do «Duelo de filósofos»
+
+Música
+Back Alley Hero (m_beco) e To The Streets (m_ruas), de FoxSynergy, licença CC BY 3.0 (creativecommons.org/licenses/by/3.0). opengameart.org/content/back-alley-hero e opengameart.org/content/to-the-streets. O primeiro foi cortado e ambos foram convertidos e acertados no volume.
+Crunch Fighter, Level 1, The Devil's Ascent (m_subida) e Beat 'Em Up Jazz Club (m_jazz), de Spring Spring, CC0.
+Urban Battle (m_urban), de MintoDog, CC0.
+Fighting is not an option (m_opcao), de Cleyton Kauffman, CC0. soundcloud.com/cleytonkauffman
+
+Locução
+Voiceover Pack: Fighter, de Kenney (kenney.nl), CC0. São os ficheiros v_round, v_final_round, v_fight, v_you, v_flawless, v_time, v_combo e v_choose.
+DRAGON, Announcer Audio Pack, de VoiceBosch (voicebosch.com), CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). É o ficheiro v_ko, com eco acrescentado e a mesma licença.
+Nomes dos ataques (v_esp), gerados com a voz Tugão, português de Portugal, do projeto Piper. Gravações de origem CC0.
+
+Pancadas e vozes
+37 hits/punches, de Independent.nu, CC0. Swishes Sound Pack, de artisticdude, CC0. Male Grunt/Yelling sounds, de HaelDB, CC0.
+Salto, queda e toque, de Kenney, CC0.
+
+As músicas e os sons vieram de opengameart.org, em dezembro de 2026.
