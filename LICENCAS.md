@@ -13,3 +13,6 @@ ajustado para a realidade aumentada). As versões alteradas dos modelos do corpo
 mesma licença (CC BY-SA 4.0).
 
 A página usa o `model-viewer` da Google (BSD-3-Clause, ver `vendor/model-viewer-LICENSE.txt`).
+
+## aula-viagem-cerebro.html
+Three.js (MIT). Pictogramas Material Design Icons (Apache 2.0). Sons e música em som-cerebro/LEIAME.txt.

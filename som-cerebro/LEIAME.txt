@@ -1,0 +1,13 @@
+Sons do jogo «Viagem ao Cérebro»
+
+Música (opengameart.org, licença CC0)
+m_filme: First Light Particles, de Yoiyami. m_visao: Exploration Theme, de Cleyton Kauffman. m_memoria: Underwater Theme II, de Cleyton Kauffman. m_alarme: Running From Something, de Brandon Morris (HaelDB). m_decisao: Plains of Luminescence, de Vitalezzz. m_movimento: Gravity Turn, de Vitalezzz. Volume acertado, a última foi cortada.
+
+Voz do filme (v_)
+Gerada por computador com a voz Tugão, português de Portugal, do projeto Piper.
+
+Efeitos
+Sons de Kenney (kenney.nl), CC0. Os restantes são gerados pelo próprio jogo.
+
+Pictogramas
+Material Design Icons (pictogrammers.com), licença Apache 2.0.
