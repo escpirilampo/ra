@@ -37,6 +37,8 @@ const al=(c,a)=>{const p=hx(c);return`rgba(${p[0]},${p[1]},${p[2]},${a})`};
 const novo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function escala(){const s=Math.min(innerWidth/W,innerHeight/H);$('#p').style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-H*s)/2}px) scale(${s})`}addEventListener('resize',escala);
+/* na aplicação, a janela pode ainda não ter tamanho quando o jogo começa, e o aviso de mudança perde-se: confirma-se sempre */
+{let l=innerWidth,h=innerHeight;setInterval(()=>{if(innerWidth!==l||innerHeight!==h){l=innerWidth;h=innerHeight;escala()}},200);addEventListener('load',()=>escala())}
 function res(q){Q=q;cv.width=W*q;cv.height=H*q}
 /* ---------- luz e manchas ---------- */
 const HALO={};function halo(cor){if(!HALO[cor]){const c=novo(256,256),g=c.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,al(cor,1));r.addColorStop(.25,al(cor,.45));r.addColorStop(.6,al(cor,.1));r.addColorStop(1,al(cor,0));g.fillStyle=r;g.fillRect(0,0,256,256);HALO[cor]=c}return HALO[cor]}
