@@ -206,5 +206,5 @@ export function quadro(dt,t,o){const{cam,cy,J,M,D,E,modo,tr}=o,g=N.g;N.t+=dt;N.v
   else{const u=(r.t-i*.75)/2.6;if(u<0||u>1.25){G.visible=false;return}const z=lerp(-17,12,u),x=X_(r.x+60+((i*71)%150)-70),y=Alt(x,z)+.55+Math.abs(Math.sin(u*9+i))*1.5*(1-u*.6);G.visible=true;G.position.set(x,Math.max(y,Alt(x,z)+.5),z);G.rotation.set(u*16+i,u*3,i)}})}
  if(o.sino!=null){const s=N.sinos[o.sino];if(s)s.rotation.z=Math.sin(t*7)*.5}
  R.render(S,Cam);
- /* computador lento: baixa a nitidez antes de perder fluidez */len=dt>.03?len+1:Math.max(0,len-1);if(len>60){len=0;if(nit>1000){nit-=320;R.setSize(nit,nit*9/16,false)}else if(sol.shadow.mapSize.x>1024){sol.shadow.mapSize.set(1024,1024);sol.shadow.map&&sol.shadow.map.dispose();sol.shadow.map=null}else if(sol.castShadow)sol.castShadow=false}}
+ /* computador lento: baixa a nitidez antes de perder fluidez */len=dt>.03?len+1:Math.max(0,len-1);if(len>60){len=0;if(nit>1000){nit-=320;R.setSize(nit,nit*9/16,false);R.render(S,Cam)}else if(sol.shadow.mapSize.x>1024){sol.shadow.mapSize.set(1024,1024);sol.shadow.map&&sol.shadow.map.dispose();sol.shadow.map=null}else if(sol.castShadow)sol.castShadow=false}}
 export const info=()=>R.info.render;
