@@ -58,7 +58,7 @@ function apanha(i){const E=EV[V.n];i.off=1;if(i.t=='gato'){M.gato=1;GU.gat[V.n]=
  if(M.fei==E.nm[1])conquista({cri:'tur',luz:'luz',agu:'tan',mus:'ban'}[i.t]);hu()}
 function afugenta(m){m.e='foge';m.te=0;m.d=J.x<m.x?1:-1;J.vy=-860;J.chao=false;J.sal=1;K.seg=0;ganha(50,m.x,m.y-90);SOM.baque();SOM.ronca();C3.fx.po(m.x,m.y-30,14,EV[V.n].terra);GU.jav++;guarda();if(GU.jav>=10)conquista('jav')}
 function javaliA(m,dt){m.te=(m.te||0)+dt;m.cd-=dt;const nivelado=Math.abs(J.y-m.y)<70,d=J.x-m.x;
- if(m.e=='foge'){m.va=m.d*470;m.x+=m.va*dt;m.z=(m.z||0)-5.5*dt;m.sl=Math.max(0,Math.sin(Math.min(1,m.te*3)*Math.PI)*.5);if(m.te>2)m.fim=1;return}
+ if(m.e=='foge'){/* foge a correr pelo chão: sai da rua pelo lado do campo e nunca passa por cima das falhas */m.va=m.d*430;const nx=m.x+m.va*dt;if(nx<m.c.x0+70||nx>m.c.x1-70)m.va=0;else m.x=nx;m.z=(m.z||0)+4.6*dt;m.y=C3.chaoZ(m.x,m.z);if(Math.random()<dt*16)C3.fx.po(m.x,m.y-4,1,EV[V.n].terra,m.z,.8);if(m.z>13)m.fim=1;return}
  if(m.e=='anda'){m.va=m.d*m.v;if(V.n&&m.cd<0&&nivelado&&Math.abs(d)<460&&J.x>m.a-40&&J.x<m.b+40&&!(J.inv>0)){m.e='avisa';m.te=0;m.d=Math.sign(d)||1;m.va=0;SOM.ronca()}}
  else if(m.e=='avisa'){m.va=0;if(m.te>.75){m.e='corre';m.te=0}}
  else if(m.e=='corre'){m.va=m.d*(345+V.n*22);if(m.te>1.5||m.x+m.va*dt<m.a||m.x+m.va*dt>m.b){m.e='tonto';m.te=0;m.va=0}else if(Math.random()<dt*22)C3.fx.po(m.x-m.d*40,m.y-4,1,EV[V.n].terra,0,.8)}

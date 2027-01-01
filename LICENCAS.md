@@ -28,7 +28,8 @@ Serras ao fundo: fotografias de Maksym Kaharlytskyi (Douro) e Bruno Figueiredo (
 Sons de motor, travagem, buzina, batida, arranque e sino: Pixabay (Licença de Conteúdo Pixabay). Música original do ESCPirilampo.
 
 ## aula-regresso-a-aldeia.html e aldeia/
-Three.js (MIT). Pessoas e movimentos: Microsoft Rocketbox Avatar Library (MIT). A corrida e o salto são do ESCPirilampo.
+Three.js (MIT). Pessoas e movimentos: Microsoft Rocketbox Avatar Library (MIT).
 Texturas, céus, árvores, portão, quadro elétrico, cavaquinho, gato e restantes adereços: Poly Haven (CC0), reduzidos e alterados.
 Serras ao fundo: as mesmas fotografias da Unsplash usadas em `carrinha/`. Javali, galinha, casas, igreja, escola, quartel, camião e autocarro: modelos originais do ESCPirilampo.
 Sons de sino, motor e buzina: Pixabay. Músicas (`vira.mp3` e `fogo.mp3`) e restantes sons: originais do ESCPirilampo.
+Corrida e salto (`aldeia/corrida.json`): gravações 09_06 e 49_05 da CMU Graphics Lab Motion Capture Database, adaptadas. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
