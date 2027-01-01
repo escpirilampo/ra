@@ -33,3 +33,8 @@ Texturas, céus, árvores, portão, quadro elétrico, cavaquinho, gato e restant
 Serras ao fundo: as mesmas fotografias da Unsplash usadas em `carrinha/`. Javali, galinha, casas, igreja, escola, quartel, camião e autocarro: modelos originais do ESCPirilampo.
 Sons de sino, motor e buzina: Pixabay. Músicas (`vira.mp3` e `fogo.mp3`) e restantes sons: originais do ESCPirilampo.
 Corrida e salto (`aldeia/corrida.json`): gravações 09_06 e 49_05 da CMU Graphics Lab Motion Capture Database, adaptadas. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+## Organizações internacionais (O Barqueiro do Reno, Asas Brancas, Planeta em Alerta)
+- `oi/t/terra.jpg`, `oi/t/terra-r.jpg`, `oi/t/luzes.jpg`: NASA Earth Observatory, Blue Marble Next Generation e Earth at Night 2012 (domínio público). Fronteiras: Natural Earth, através de world-atlas (domínio público; world-atlas com licença ISC).
+- Texturas, céus e objetos de `carrinha/` e `aldeia/`: Poly Haven (CC0). Figuras humanas: Microsoft Rocketbox (MIT), ver `deposito/p/LICENCA-Microsoft-Rocketbox.txt`.
+- Barcos, helicóptero, avião, casas, castelos e músicas `oi/s/*.mp3`: feitos para estes jogos.
