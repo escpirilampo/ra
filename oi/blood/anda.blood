@@ -1,0 +1,197 @@
+// Andar pelas estradas: o jipe, os camiões que o seguem, os rebanhos e as patrulhas.
+namespace sembandeira
+
+fn fim_de(mut m: Mundo) {
+    m.d = PARADO
+    m.f = 0.0
+}
+
+/// O rebanho ocupa esta casa?
+fn rebanho(m: Mundo, c: u64) -> bool {
+    if m.n != 1 { return false }
+    for i: u64 in 0..m.mv_n {
+        if m.mv_c[i] == c { return true }
+        if m.mv_d[i] < PARADO && ao_lado(m.mv_c[i], m.mv_d[i]) == c { return true }
+    }
+    false
+}
+
+/// No centro de uma casa, decide para onde segue.
+fn escolhe(mut m: Mundo) {
+    let c: u64 = m.c
+    let vinha: u64 = m.frente
+    let atras: u64 = volta(vinha)
+    let quer: u64 = PARADO
+    if m.travao == 1 {
+        m.travao = 0
+        m.vira = PARADO
+        m.destino = NADA
+        fim_de(mut m)
+        return ()
+    }
+    if m.destino != NADA {
+        if m.destino == c {
+            m.destino = NADA
+            m.vira = PARADO
+            fim_de(mut m)
+            return ()
+        }
+        let alvo: u64 = m.destino
+        mede(mut m, alvo)
+        let melhor: u64 = NADA
+        for d: u64 in 0..4 {
+            if estrada(m, c, d) && !(m.cauda > 0 && d == atras) {
+                let k: u64 = m.dist[ao_lado(c, d)]
+                if k < melhor {
+                    melhor = k
+                    quer = d
+                }
+            }
+        }
+    } else {
+        if m.vira < PARADO && estrada(m, c, m.vira) && !(m.cauda > 0 && m.vira == atras) {
+            quer = m.vira
+            m.vira = PARADO
+        } else {
+            if m.d < PARADO && estrada(m, c, m.d) {
+                quer = m.d
+            } else {
+                if m.d < PARADO {
+                    let quantas: u64 = 0
+                    for d: u64 in 0..4 {
+                        if d != atras && estrada(m, c, d) {
+                            quantas += 1
+                            quer = d
+                        }
+                    }
+                    if quantas != 1 { quer = PARADO }
+                }
+                if quer == PARADO { m.vira = PARADO }
+            }
+        }
+    }
+    if quer == PARADO {
+        fim_de(mut m)
+        return ()
+    }
+    let k: u64 = ao_lado(c, quer)
+    if m.fecha[k] != 0 || rebanho(m, k) {
+        // espera que abra
+        if m.destino == NADA { m.vira = quer }
+        m.d = PARADO
+        m.f = 0.0
+        return ()
+    }
+    m.d = quer
+    m.frente = quer
+}
+
+fn guarda(mut m: Mundo) {
+    let i: u64 = 15
+    while i > 0 {
+        m.hist[i] = m.hist[i - 1]
+        i -= 1
+    }
+    m.hist[0] = m.c
+}
+
+fn onde(mut m: Mundo) {
+    m.x = cx(m.c).to_f64()
+    m.z = cz(m.c).to_f64()
+    if m.d == 0 { m.x -= m.f }
+    if m.d == 1 { m.x += m.f }
+    if m.d == 2 { m.z -= m.f }
+    if m.d == 3 { m.z += m.f }
+    for i: u64 in 0..m.cauda {
+        let s: f64 = (i + 1).to_f64() * 0.86
+        let a: u64 = m.c
+        let b: u64 = m.c
+        let u: f64 = 0.0
+        if s <= m.f && m.d < PARADO {
+            b = ao_lado(m.c, m.d)
+            u = m.f - s
+        } else {
+            let r: f64 = s - m.f
+            let k: u64 = r.to_u64()
+            a = m.hist[k]
+            b = m.hist[k + 1]
+            u = r - k.to_f64()
+        }
+        m.cm_x[i] = std.f64.lerp(cx(a).to_f64(), cx(b).to_f64(), u)
+        m.cm_z[i] = std.f64.lerp(cz(a).to_f64(), cz(b).to_f64(), u)
+    }
+}
+
+pub fn anda(mut m: Mundo, dt: f64, vel: f64) {
+    if m.d == PARADO && (m.vira < PARADO || m.destino != NADA) { escolhe(mut m) }
+    if m.d < PARADO {
+        m.f += vel * dt
+        if m.f >= 1.0 {
+            let resto: f64 = m.f - 1.0
+            m.c = ao_lado(m.c, m.d)
+            m.f = 0.0
+            guarda(mut m)
+            chegou(mut m)
+            escolhe(mut m)
+            if m.d < PARADO { m.f = resto }
+        }
+    }
+    onde(mut m)
+}
+
+pub fn pede_lado(mut m: Mundo, d: u64) {
+    m.destino = NADA
+    m.travao = 0
+    if d == volta(m.frente) && m.cauda > 0 {
+        evento(mut m, 17, m.c, 0, 0)
+        return ()
+    }
+    if m.d < PARADO && d == volta(m.d) {
+        m.c = ao_lado(m.c, m.d)
+        m.d = d
+        m.frente = d
+        m.f = 1.0 - m.f
+        m.vira = PARADO
+        guarda(mut m)
+        return ()
+    }
+    m.vira = d
+}
+
+/// Os outros, que andam ao acaso e não voltam para trás sem razão.
+pub fn anda_outros(mut m: Mundo, dt: f64, vel: f64) {
+    for i: u64 in 0..m.mv_n {
+        if m.mv_d[i] == PARADO {
+            let d: u64 = sorteia(mut m, 4)
+            if estrada(m, m.mv_c[i], d) { m.mv_d[i] = d }
+        } else {
+            let k: u64 = ao_lado(m.mv_c[i], m.mv_d[i])
+            if m.n == 1 && (k == m.c || (m.d < PARADO && k == ao_lado(m.c, m.d))) && m.mv_f[i] < 0.5 {
+                m.mv_f[i] = 0.0
+                m.mv_d[i] = PARADO
+            } else {
+                m.mv_f[i] += vel * dt
+                if m.mv_f[i] >= 1.0 {
+                    m.mv_f[i] -= 1.0
+                    m.mv_c[i] = k
+                    let velha: u64 = m.mv_d[i]
+                    let nova: u64 = PARADO
+                    let conta: u64 = 0
+                    for d: u64 in 0..4 {
+                        if d != volta(velha) && estrada(m, k, d) {
+                            conta += 1
+                            if sorteia(mut m, conta) == 0 { nova = d }
+                        }
+                    }
+                    m.mv_d[i] = nova
+                }
+            }
+        }
+        m.mv_x[i] = cx(m.mv_c[i]).to_f64()
+        m.mv_z[i] = cz(m.mv_c[i]).to_f64()
+        if m.mv_d[i] == 0 { m.mv_x[i] -= m.mv_f[i] }
+        if m.mv_d[i] == 1 { m.mv_x[i] += m.mv_f[i] }
+        if m.mv_d[i] == 2 { m.mv_z[i] -= m.mv_f[i] }
+        if m.mv_d[i] == 3 { m.mv_z[i] += m.mv_f[i] }
+    }
+}

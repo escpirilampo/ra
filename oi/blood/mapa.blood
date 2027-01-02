@@ -1,0 +1,123 @@
+// As estradas: 35 cruzamentos e até 58 troços. Tiram-se troços ao acaso, mas nunca um que deixe alguém isolado.
+namespace sembandeira
+
+pub const NT: u64 = 58
+
+fn ponta_a(e: u64) -> u64 {
+    if e < 30 { e / 6 * 7 + e % 6 } else { e - 30 }
+}
+
+fn ponta_b(e: u64) -> u64 {
+    if e < 30 { ponta_a(e) + 1 } else { e - 23 }
+}
+
+/// Todos os cruzamentos continuam ligados quando se corta o troço `sem`?
+fn ligado(vivo: [u64; 58], sem: u64) -> bool {
+    let visto: u64 = 1
+    let antes: u64 = 0
+    while visto != antes {
+        antes = visto
+        for e: u64 in 0..NT {
+            if vivo[e] == 1 && e != sem {
+                let a: u64 = 1u64 << ponta_a(e)
+                let b: u64 = 1u64 << ponta_b(e)
+                if visto & (a | b) != 0 { visto = visto | a | b }
+            }
+        }
+    }
+    visto == (1u64 << 35) - 1
+}
+
+/// Mesmo com um troço cortado, seja qual for, chega-se a todo o lado.
+fn seguro(vivo: [u64; 58]) -> bool {
+    for e: u64 in 0..NT {
+        if vivo[e] == 1 && !ligado(vivo, e) { return false }
+    }
+    true
+}
+
+pub fn faz_estradas(mut m: Mundo, tirar: u64) {
+    let vivo: [u64; 58] = [1u64; 58]
+    let tirados: u64 = 0
+    let voltas: u64 = 0
+    while tirados < tirar && voltas < 400 {
+        voltas += 1
+        let e: u64 = sorteia(mut m, NT)
+        if vivo[e] == 1 {
+            vivo[e] = 0
+            if seguro(vivo) { tirados += 1 } else { vivo[e] = 1 }
+        }
+    }
+    for i: u64 in 0..NC {
+        m.chao[i] = if no(i) { 1 } else { 0 }
+        m.fecha[i] = 0
+        m.sombra[i] = 0
+    }
+    for e: u64 in 0..NT {
+        if vivo[e] == 1 {
+            let a: u64 = ponta_a(e)
+            let c: u64 = cel(a % 7 * 3, a / 7 * 3)
+            let s: u64 = if e < 30 { 1 } else { LX }
+            m.chao[c + s] = 1
+            m.chao[c + s + s] = 1
+            let fresca: u64 = if sorteia(mut m, 100) < 45 { 1 } else { 0 }
+            m.sombra[c + s] = fresca
+            m.sombra[c + s + s] = fresca
+        }
+    }
+}
+
+/// Distância de cada casa até `alvo`, pela estrada. As crateras contam como fechadas; os vaus não, porque voltam a abrir.
+pub fn mede(mut m: Mundo, alvo: u64) {
+    for i: u64 in 0..NC { m.dist[i] = NADA }
+    let fila: [u64; 247] = [0u64; 247]
+    let a: u64 = 0
+    let b: u64 = 1
+    fila[0] = alvo
+    m.dist[alvo] = 0
+    while a < b {
+        let c: u64 = fila[a]
+        a += 1
+        for d: u64 in 0..4 {
+            let k: u64 = ao_lado(c, d)
+            if k != NADA && m.chao[k] == 1 && m.fecha[k] != 1 && m.dist[k] == NADA {
+                m.dist[k] = m.dist[c] + 1
+                fila[b] = k
+                b += 1
+            }
+        }
+    }
+}
+
+/// Chega-se a todas as casas de estrada, a partir de `alvo`?
+pub fn tudo_ligado(mut m: Mundo, alvo: u64) -> bool {
+    mede(mut m, alvo)
+    for i: u64 in 0..NC {
+        if m.chao[i] == 1 && m.fecha[i] != 1 && m.dist[i] == NADA { return false }
+    }
+    true
+}
+
+/// Uma casa de estrada ao acaso, longe de `de` e sem outra coisa por perto.
+pub fn casa_livre(mut m: Mundo, de: u64, longe: u64, cruz: bool, lado: u64) -> u64 {
+    let folga: u64 = 4
+    for v: u64 in 0..900 {
+        if v == 300 { folga = 3 }
+        if v == 600 { folga = 1 }
+        let c: u64 = sorteia(mut m, NC)
+        let bom: bool = m.chao[c] == 1 && m.fecha[c] == 0 && no(c) == cruz && afasta(c, de) >= longe
+        if lado == 0 && cx(c) >= 9 { bom = false }
+        if lado == 1 && cx(c) <= 9 { bom = false }
+        if m.n == 0 && afasta(c, HOSP) < 3 { bom = false }
+        if m.n == 1 && afasta(c, BASE) < 3 { bom = false }
+        if m.n == 3 && (afasta(c, CIDADE) < 3 || afasta(c, BASE) < 2) { bom = false }
+        for i: u64 in 0..12 {
+            if (m.it_e[i] == 1) && afasta(c, m.it_c[i]) < folga { bom = false }
+        }
+        for i: u64 in 0..3 {
+            if m.fg_c[i] != NADA && afasta(c, m.fg_c[i]) < 3 { bom = false }
+        }
+        if bom { return c }
+    }
+    NADA
+}

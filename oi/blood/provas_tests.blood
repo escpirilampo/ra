@@ -1,0 +1,153 @@
+// Provas: o computador joga muitas partidas diferentes e confirma que nenhuma fica impossível.
+namespace sembandeira
+
+fn joga_robo(mut m: Mundo) {
+    if m.destino != NADA { return () }
+    if m.n == 0 {
+        let melhor: f64 = 99.0
+        let alvo: u64 = HOSP
+        if m.bordo < 2 {
+            for i: u64 in 0..12 {
+                if m.it_e[i] == 1 {
+                    let q: f64 = m.it_t[i] * 0.3 + afasta(m.c, m.it_c[i]).to_f64()
+                    if q < melhor {
+                        melhor = q
+                        alvo = m.it_c[i]
+                    }
+                }
+            }
+        }
+        m.destino = alvo
+    }
+    if m.n == 1 {
+        let melhor: u64 = NADA
+        let alvo: u64 = BASE
+        if m.temp < 4.6 {
+            for i: u64 in 0..12 {
+                if m.it_e[i] == 1 && afasta(m.c, m.it_c[i]) < melhor {
+                    melhor = afasta(m.c, m.it_c[i])
+                    alvo = m.it_c[i]
+                }
+            }
+        } else {
+            melhor = afasta(m.c, BASE)
+            for i: u64 in 0..3 {
+                if afasta(m.c, m.fg_c[i]) < melhor {
+                    melhor = afasta(m.c, m.fg_c[i])
+                    alvo = m.fg_c[i]
+                }
+            }
+        }
+        m.destino = alvo
+    }
+    if m.n == 3 {
+        let melhor: u64 = NADA
+        let alvo: u64 = CIDADE
+        if m.cauda < 5 {
+            for i: u64 in 0..12 {
+                if m.it_e[i] == 1 && afasta(m.c, m.it_c[i]) < melhor {
+                    melhor = afasta(m.c, m.it_c[i])
+                    alvo = m.it_c[i]
+                }
+            }
+        }
+        m.destino = alvo
+    }
+}
+
+@derive(Copy)
+struct Conta { acabou: u64, tempo: f64, maus: u64 }
+
+fn partida(n: u64, s: u64) -> Conta {
+    let m: Mundo = vazio()
+    inicia(mut m, n, s)
+    let maus: u64 = 0
+    let px: f64 = m.x
+    let pz: f64 = m.z
+    while m.feito == 0 && m.t < 400.0 {
+        joga_robo(mut m)
+        avanca(mut m, 0.0333)
+        for i: u64 in 0..m.nev {
+            let k: u64 = m.ev[i * 4]
+            if k == 3 || k == 7 || k == 10 || k == 11 || k == 12 { maus += 1 }
+        }
+        // o jipe nunca sai da estrada nem dá saltos
+        assert m.chao[m.c] == 1
+        assert std.f64.hypot(m.x - px, m.z - pz) < 0.2
+        px = m.x
+        pz = m.z
+        // os camiões seguem sempre em fila, sem se tocarem
+        for a: u64 in 0..m.cauda {
+            for b: u64 in 0..a { assert std.f64.hypot(m.cm_x[a] - m.cm_x[b], m.cm_z[a] - m.cm_z[b]) > 0.5 }
+        }
+    }
+    Conta { acabou: m.feito, tempo: m.t, maus: maus }
+}
+
+fn muitas(n: u64, quantas: u64, nome: str) {
+    let t: f64 = 0.0
+    let pior: f64 = 0.0
+    let maus: u64 = 0
+    let limpas: u64 = 0
+    for s: u64 in 0..quantas {
+        let c: Conta = partida(n, s * 7919 + 11)
+        if c.acabou == 0 { let _ = dbg("presa $nome semente ${s * 7919 + 11}") }
+        assert c.acabou == 1
+        t += c.tempo
+        pior = std.f64.max(pior, c.tempo)
+        maus += c.maus
+        if c.maus == 0 { limpas += 1 }
+    }
+    let _ = dbg("$nome: tempo médio ${t / quantas.to_f64()} s, pior $pior s, vidas perdidas ${maus.to_f64() / quantas.to_f64()}, sem falhas $limpas de $quantas")
+}
+
+test "feridos: todas as partidas chegam ao fim" { muitas(0, 1000, "feridos") }
+test "vacinas: todas as partidas chegam ao fim" { muitas(1, 1000, "vacinas") }
+test "coluna: todas as partidas chegam ao fim" { muitas(3, 1000, "coluna") }
+
+test "estradas: de qualquer casa chega-se a todas" {
+    for s: u64 in 0..1000 {
+        let m: Mundo = vazio()
+        inicia(mut m, s % 2, s + 5)
+        assert tudo_ligado(mut m, HOSP)
+        // não há becos sem saída
+        for c: u64 in 0..NC {
+            if m.chao[c] == 1 {
+                let k: u64 = 0
+                for d: u64 in 0..4 { if estrada(m, c, d) { k += 1 } }
+                assert k >= 2
+            }
+        }
+    }
+}
+
+test "minas: todos os campos se resolvem sem adivinhar" {
+    let total: u64 = 0
+    for s: u64 in 0..1000 {
+        let m: Mundo = vazio()
+        inicia(mut m, 2, s + 3)
+        let p: u64 = resolve(mut m)
+        assert p != NADA
+        assert m.marcas == m.minas
+        total += p
+    }
+    let _ = dbg("minas: passos de raciocínio, em média ${total / 1000}")
+}
+
+test "minas: a pista diz sempre a verdade" {
+    for s: u64 in 0..300 {
+        let m: Mundo = vazio()
+        inicia(mut m, 2, s + 77)
+        let passos: u64 = 0
+        while m.feito == 0 {
+            pista(mut m)
+            assert m.nev == 1
+            let c: u64 = m.ev[1]
+            let modo: u64 = m.ev[2]
+            joga_casa(mut m, c, modo)
+            assert m.ev[0] == 21 || m.ev[0] == 24
+            passos += 1
+            assert passos < 61
+        }
+    }
+}

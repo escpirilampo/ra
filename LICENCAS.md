@@ -38,3 +38,7 @@ Corrida e salto (`aldeia/corrida.json`): gravações 09_06 e 49_05 da CMU Graphi
 - `oi/t/terra.jpg`, `oi/t/terra-r.jpg`, `oi/t/luzes.jpg`: NASA Earth Observatory, Blue Marble Next Generation e Earth at Night 2012 (domínio público). Fronteiras: Natural Earth, através de world-atlas (domínio público; world-atlas com licença ISC).
 - Texturas, céus e objetos de `carrinha/` e `aldeia/`: Poly Haven (CC0). Figuras humanas: Microsoft Rocketbox (MIT), ver `deposito/p/LICENCA-Microsoft-Rocketbox.txt`.
 - Barcos, helicóptero, avião, casas, castelos e músicas `oi/s/*.mp3`: feitos para estes jogos.
+
+## Terra de Ninguém (`aula-terra-de-ninguem.html`, `oi/ninguem.js`, `oi/blood/`)
+- Regras do jogo escritas em Blood e compiladas para WebAssembly com o compilador Blood 0.0.30 (github.com/anomalyco/blood, MIT). Código próprio em `oi/blood/*.blood`.
+- Three.js (MIT). Texturas, céus e pedras: Poly Haven (CC0). Pessoas: Microsoft Rocketbox (MIT). Veículos, casas, animais e música: próprios.

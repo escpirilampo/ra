@@ -1,0 +1,142 @@
+// Terra de Ninguém: o mundo do jogo. Todos os campos ocupam 8 bytes, para o navegador os ler diretamente.
+namespace sembandeira
+
+pub const LX: u64 = 19
+pub const LZ: u64 = 13
+pub const NC: u64 = 247
+pub const NADA: u64 = 999
+pub const PARADO: u64 = 4
+pub const HOSP: u64 = 123
+pub const BASE: u64 = 114
+pub const CIDADE: u64 = 132
+pub const NMINAS: u64 = 9
+pub const TODAS: u64 = 0x0fff_ffff_ffff_ffff
+
+@repr(C)
+pub struct Mundo {
+    rng: u64
+    n: u64
+    t: f64
+    feito: u64
+    nev: u64
+    ev: [u64; 96]
+    chao: [u64; 247]
+    fecha: [u64; 247]
+    sombra: [u64; 247]
+    dist: [u64; 247]
+    destino: u64
+    c: u64
+    d: u64
+    vira: u64
+    frente: u64
+    f: f64
+    x: f64
+    z: f64
+    inv: f64
+    travao: u64
+    it_c: [u64; 12]
+    it_e: [u64; 12]
+    it_t: [f64; 12]
+    it_l: [u64; 12]
+    bordo: u64
+    salvos: u64
+    lado_a: u64
+    lado_b: u64
+    pj_c: [u64; 6]
+    pj_e: [u64; 6]
+    pj_t: [f64; 6]
+    pj_prox: f64
+    temp: f64
+    frias: u64
+    fg_c: [u64; 3]
+    rio: u64
+    vau_t: [f64; 5]
+    vau_e: [u64; 5]
+    mv_n: u64
+    mv_c: [u64; 4]
+    mv_d: [u64; 4]
+    mv_f: [f64; 4]
+    mv_x: [f64; 4]
+    mv_z: [f64; 4]
+    hist: [u64; 16]
+    cauda: u64
+    cm_x: [f64; 12]
+    cm_z: [f64; 12]
+    maior: u64
+    treguas: f64
+    tr_n: u64
+    minas: u64
+    abertas: u64
+    marcas: u64
+    pistas: u64
+}
+
+pub fn vazio() -> Mundo {
+    Mundo {
+        rng: 1, n: 0, t: 0.0, feito: 0, nev: 0, ev: [0u64; 96],
+        chao: [0u64; 247], fecha: [0u64; 247], sombra: [0u64; 247], dist: [0u64; 247],
+        destino: NADA, c: HOSP, d: PARADO, vira: PARADO, frente: 1, f: 0.0, x: 0.0, z: 0.0, inv: 0.0, travao: 0,
+        it_c: [0u64; 12], it_e: [0u64; 12], it_t: [0.0f64; 12], it_l: [0u64; 12],
+        bordo: 0, salvos: 0, lado_a: 0, lado_b: 0,
+        pj_c: [0u64; 6], pj_e: [0u64; 6], pj_t: [0.0f64; 6], pj_prox: 6.0,
+        temp: 2.0, frias: 0, fg_c: [NADA, NADA, NADA], rio: NADA, vau_t: [0.0f64; 5], vau_e: [0u64; 5],
+        mv_n: 0, mv_c: [0u64; 4], mv_d: [0u64; 4], mv_f: [0.0f64; 4], mv_x: [0.0f64; 4], mv_z: [0.0f64; 4],
+        hist: [0u64; 16], cauda: 0, cm_x: [0.0f64; 12], cm_z: [0.0f64; 12], maior: 0, treguas: 0.0, tr_n: 0,
+        minas: 0, abertas: 0, marcas: 0, pistas: 0,
+    }
+}
+
+@overflow(wrap)
+fn mistura(s: u64) -> u64 {
+    let z: u64 = s
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9
+    z = (z ^ (z >> 27)) * 0x94d049bb133111eb
+    z ^ (z >> 31)
+}
+
+@overflow(wrap)
+pub fn sorteia(mut m: Mundo, k: u64) -> u64 {
+    m.rng = m.rng + 0x9e3779b97f4a7c15
+    mistura(m.rng) % k
+}
+
+/// Um número ao acaso entre 0 e 1.
+pub fn acaso(mut m: Mundo) -> f64 { sorteia(mut m, 1000000).to_f64() / 1000000.0 }
+
+pub fn evento(mut m: Mundo, tipo: u64, a: u64, b: u64, c: u64) {
+    if m.nev < 24 {
+        let i: u64 = m.nev * 4
+        m.ev[i] = tipo
+        m.ev[i + 1] = a
+        m.ev[i + 2] = b
+        m.ev[i + 3] = c
+        m.nev += 1
+    }
+}
+
+pub fn cx(c: u64) -> u64 { c % LX }
+pub fn cz(c: u64) -> u64 { c / LX }
+pub fn cel(x: u64, z: u64) -> u64 { z * LX + x }
+pub fn no(c: u64) -> bool { cx(c) % 3 == 0 && cz(c) % 3 == 0 }
+pub fn volta(d: u64) -> u64 { if d >= PARADO { PARADO } else { d ^ 1 } }
+
+/// A casa ao lado. 0 esquerda, 1 direita, 2 cima, 3 baixo.
+pub fn ao_lado(c: u64, d: u64) -> u64 {
+    if d == 0 && cx(c) > 0 { return c - 1 }
+    if d == 1 && cx(c) + 1 < LX { return c + 1 }
+    if d == 2 && cz(c) > 0 { return c - LX }
+    if d == 3 && cz(c) + 1 < LZ { return c + LX }
+    NADA
+}
+
+pub fn afasta(a: u64, b: u64) -> u64 {
+    let x: u64 = if cx(a) > cx(b) { cx(a) - cx(b) } else { cx(b) - cx(a) }
+    let z: u64 = if cz(a) > cz(b) { cz(a) - cz(b) } else { cz(b) - cz(a) }
+    x + z
+}
+
+/// Há estrada nesta direção?
+pub fn estrada(m: Mundo, c: u64, d: u64) -> bool {
+    let k: u64 = ao_lado(c, d)
+    k != NADA && m.chao[k] == 1
+}

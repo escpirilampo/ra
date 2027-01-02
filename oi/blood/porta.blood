@@ -1,0 +1,53 @@
+// O que o navegador pode chamar.
+namespace sembandeira
+
+@export("sb_inicia")
+pub fn sb_inicia(mut m: Mundo, n: u32, semente: u32) { inicia(mut m, n.to_u64(), semente.to_u64()) }
+
+@export("sb_passo")
+pub fn sb_passo(mut m: Mundo, dt: f64) { avanca(mut m, dt) }
+
+@export("sb_vira")
+pub fn sb_vira(mut m: Mundo, d: u32) {
+    m.nev = 0
+    pede_lado(mut m, d.to_u64())
+}
+
+@export("sb_destino")
+pub fn sb_destino(mut m: Mundo, c: u32) {
+    let k: u64 = c.to_u64()
+    m.nev = 0
+    if k < NC && m.chao[k] == 1 {
+        m.travao = 0
+        m.vira = PARADO
+        m.destino = k
+    }
+}
+
+@export("sb_acao")
+pub fn sb_acao(mut m: Mundo) { acao(mut m) }
+
+@export("sb_casa")
+pub fn sb_casa(mut m: Mundo, c: u32, modo: u32) { joga_casa(mut m, c.to_u64(), modo.to_u64()) }
+
+@export("sb_pista")
+pub fn sb_pista(mut m: Mundo) { pista(mut m) }
+
+@export("sb_numero")
+pub fn sb_numero(mut m: Mundo, c: u32) -> u32 { numero(m, c.to_u64()).to_u32() }
+
+@export("sb_raiz")
+pub fn raiz(k: u32) -> u32 {
+    if k == 7 {
+        let m: Mundo = vazio()
+        sb_inicia(mut m, 0, 1)
+        sb_passo(mut m, 0.1)
+        sb_vira(mut m, 1)
+        sb_destino(mut m, 3)
+        sb_acao(mut m)
+        sb_casa(mut m, 3, 0)
+        sb_pista(mut m)
+        let _ = sb_numero(mut m, 3)
+    }
+    k
+}

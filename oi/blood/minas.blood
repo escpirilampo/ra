@@ -1,0 +1,152 @@
+// O campo de minas, 10 por 6. Cada casa é um bit. Só serve um campo que se resolva a pensar, sem nunca ter de adivinhar.
+namespace sembandeira
+
+fn bit(c: u64) -> u64 { 1u64 << c }
+
+fn conta_bits(b: u64) -> u64 {
+    let k: u64 = 0
+    let r: u64 = b
+    while r != 0 {
+        r = r & (r - 1)
+        k += 1
+    }
+    k
+}
+
+fn primeiro(b: u64) -> u64 {
+    for i: u64 in 0..60 { if b & bit(i) != 0 { return i } }
+    NADA
+}
+
+/// As casas à volta, até oito.
+pub fn volta_de(c: u64) -> u64 {
+    let x: u64 = c % 10
+    let z: u64 = c / 10
+    let b: u64 = 0
+    for j: u64 in 0..3 {
+        for i: u64 in 0..3 {
+            if !(i == 1 && j == 1) && x + i >= 1 && x + i <= 10 && z + j >= 1 && z + j <= 6 {
+                b = b | bit((z + j - 1) * 10 + x + i - 1)
+            }
+        }
+    }
+    b
+}
+
+pub fn numero(m: Mundo, c: u64) -> u64 { conta_bits(volta_de(c) & m.minas) }
+
+fn abre(mut m: Mundo, c: u64) {
+    m.abertas = m.abertas | bit(c)
+    let mudou: bool = true
+    while mudou {
+        mudou = false
+        for i: u64 in 0..60 {
+            if m.abertas & bit(i) != 0 && numero(m, i) == 0 {
+                let novas: u64 = volta_de(i) & TODAS & ~m.abertas
+                if novas != 0 {
+                    m.abertas = m.abertas | novas
+                    mudou = true
+                }
+            }
+        }
+    }
+}
+
+@derive(Copy)
+pub struct Deducao { seguras: u64, minas: u64, a: u64, b: u64 }
+
+/// Um passo de raciocínio: que casas são de certeza seguras ou minas, e que números o dizem.
+pub fn pensa(m: Mundo) -> Deducao {
+    let fora: u64 = TODAS & ~(m.abertas | m.marcas)
+    for i: u64 in 0..60 {
+        if m.abertas & bit(i) != 0 {
+            let u: u64 = volta_de(i) & fora
+            if u != 0 {
+                let r: u64 = numero(m, i) - conta_bits(volta_de(i) & m.marcas)
+                if r == 0 { return Deducao { seguras: u, minas: 0, a: i, b: NADA } }
+                if r == conta_bits(u) { return Deducao { seguras: 0, minas: u, a: i, b: NADA } }
+            }
+        }
+    }
+    for i: u64 in 0..60 {
+        if m.abertas & bit(i) != 0 {
+            let u: u64 = volta_de(i) & fora
+            if u != 0 {
+                let r: u64 = numero(m, i) - conta_bits(volta_de(i) & m.marcas)
+                for j: u64 in 0..60 {
+                    let w: u64 = volta_de(j) & fora
+                    if i != j && m.abertas & bit(j) != 0 && u & ~w == 0 && w & ~u != 0 {
+                        let q: u64 = numero(m, j) - conta_bits(volta_de(j) & m.marcas)
+                        if q == r { return Deducao { seguras: w & ~u, minas: 0, a: j, b: i } }
+                        if q - r == conta_bits(w & ~u) { return Deducao { seguras: 0, minas: w & ~u, a: j, b: i } }
+                    }
+                }
+            }
+        }
+    }
+    Deducao { seguras: 0, minas: 0, a: NADA, b: NADA }
+}
+
+/// Resolve o campo só com raciocínio. Devolve quantos passos levou, ou NADA se ficou preso.
+pub fn resolve(mut m: Mundo) -> u64 {
+    let passos: u64 = 0
+    while m.marcas != m.minas {
+        let d: Deducao = pensa(m)
+        if d.a == NADA { return NADA }
+        m.marcas = m.marcas | d.minas
+        for i: u64 in 0..60 { if d.seguras & bit(i) != 0 { abre(mut m, i) } }
+        passos += 1
+    }
+    passos
+}
+
+pub fn semeia(mut m: Mundo) {
+    let inicio: u64 = 30
+    let bom: bool = false
+    while !bom {
+        m.minas = 0
+        m.abertas = 0
+        m.marcas = 0
+        while conta_bits(m.minas) < NMINAS {
+            let c: u64 = sorteia(mut m, 60)
+            if (volta_de(inicio) | bit(inicio)) & bit(c) == 0 { m.minas = m.minas | bit(c) }
+        }
+        abre(mut m, inicio)
+        // nem oferecido à partida, nem impossível
+        if conta_bits(m.abertas) < 24 {
+            let passos: u64 = resolve(mut m)
+            bom = passos != NADA && passos > 9
+        }
+    }
+    m.marcas = 0
+    m.abertas = 0
+    abre(mut m, inicio)
+}
+
+/// modo 0: avançar para a casa. modo 1: marcar uma mina.
+pub fn joga_casa(mut m: Mundo, c: u64, modo: u64) {
+    m.nev = 0
+    if c >= 60 || m.feito == 1 || (m.abertas | m.marcas) & bit(c) != 0 { return () }
+    let e_mina: bool = m.minas & bit(c) != 0
+    if e_mina {
+        m.marcas = m.marcas | bit(c)
+        evento(mut m, if modo == 1 { 21 } else { 23 }, c, 0, 0)
+    } else {
+        abre(mut m, c)
+        evento(mut m, if modo == 1 { 22 } else { 24 }, c, numero(m, c), 0)
+    }
+    if m.marcas == m.minas {
+        m.feito = 1
+        m.abertas = TODAS & ~m.minas
+        evento(mut m, 30, 0, 0, 0)
+    }
+}
+
+pub fn pista(mut m: Mundo) {
+    m.nev = 0
+    let d: Deducao = pensa(m)
+    if d.a == NADA { return () }
+    m.pistas += 1
+    let e: u64 = if d.minas != 0 { 1 } else { 0 }
+    evento(mut m, 20, primeiro(d.minas | d.seguras), e, d.a * 100 + if d.b == NADA { 99 } else { d.b })
+}

@@ -1,0 +1,7 @@
+Package {
+    name: "sembandeira"
+    version: "0.1.0"
+    entry: "sembandeira.raiz"
+    caps: []
+    ffi: Ffi { symbols: ["sb_*"] }
+}
