@@ -42,3 +42,12 @@ Corrida e salto (`aldeia/corrida.json`): gravações 09_06 e 49_05 da CMU Graphi
 ## Terra de Ninguém (`aula-terra-de-ninguem.html`, `oi/ninguem.js`, `oi/blood/`)
 - Regras do jogo escritas em Blood e compiladas para WebAssembly com o compilador Blood 0.0.30 (github.com/anomalyco/blood, MIT). Código próprio em `oi/blood/*.blood`.
 - Three.js (MIT). Texturas, céus e pedras: Poly Haven (CC0). Pessoas: Microsoft Rocketbox (MIT). Veículos, casas, animais e música: próprios.
+
+## Porta a Porta (`aula-porta-a-porta.html`, `fam/g/`)
+- Three.js (MIT). Pessoas e movimentos: Microsoft Rocketbox (MIT), os ficheiros de `deposito/p/` e `aldeia/mov2.bin`. Telha, pedra, calçada, reboco, madeira, relva, árvores e céus: Poly Haven (CC0), os ficheiros de `carrinha/t/` e `aldeia/t/`. Serra ao fundo: fotografia de Bruno Figueiredo (Licença Unsplash), já usada em `carrinha/`. Casas, azulejos, serviços, coreto, elétrico, carrinha, cadeira de rodas e carrinho de bebé: modelos próprios. Música `fam/g/s/bairro.mp3`: original. Tipo de letra Bricolage Grotesque (SIL OFL 1.1).
+
+## Ponto por Ponto (`aula-ponto-por-ponto.html`, `fam/g/`)
+- Three.js (MIT). Madeira e folhas: Poly Haven (CC0), os ficheiros de `aldeia/t/` e `carrinha/t/`. Linho, bastidor, botões, agulha, fita métrica, tesoura, carrinhos de linhas, dedal, bordados e manta: originais. Música `fam/g/s/ponto.mp3`: original. Dados: INE, Pordata, DGEEC, CITE e Diário da República, com fonte no ecrã. Tipo de letra Bricolage Grotesque (SIL OFL 1.1).
+
+## Bodas de Ouro, Trilhos do Mundo e Saltar Décadas (`aula-bodas-de-ouro.html`, `aula-trilhos-do-mundo.html`, `aula-saltar-decadas.html`, `fam/`)
+- Three.js (MIT). Pessoas e movimentos: Microsoft Rocketbox (MIT) e CMU Graphics Lab, já usados noutros jogos. Texturas: Poly Haven (CC0). Cenários, comboio, mapa e músicas: originais. Tipos de letra Lora, Bitter, Anton e Bricolage Grotesque (SIL OFL 1.1).
